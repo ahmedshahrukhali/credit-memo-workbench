@@ -53,26 +53,31 @@ flowchart TD
 |---|---|---|
 | `/` | `GET` | Credit Officer Review Workbench UI (upload/select filing, inspect citations, approve/reject memo) |
 | `/health` | `GET` | Liveness and configured provider/version telemetry |
-| `/api/v1/filings/ingest` | `POST` | Ingest a borrower PDF/text package, redact PII, chunk, and index |
+| `/api/v1/filings/ingest` | `POST` | Ingest a borrower text/JSON package, redact PII, chunk, and index |
+| `/api/v1/filings/upload` | `POST` | Upload a borrower PDF/TXT/JSON package, parse pages, redact PII, and index |
 | `/api/v1/memos/generate` | `POST` | Extract financials, run deterministic covenant checks, verify citations, and create a `PENDING_REVIEW` draft |
 | `/api/v1/memos/{memo_id}` | `GET` | Retrieve draft memo, covenant headroom table, and page-level citations |
 | `/api/v1/memos/{memo_id}/review` | `POST` | Submit Credit Officer decision (`APPROVED`, `REVISED`, `REJECTED`) with reviewer notes |
+| `/api/v1/memos/{memo_id}/export` | `GET` | Export finalized Markdown credit memo (blocked with `409 Conflict` until `APPROVED`) |
 | `/api/v1/audit-log` | `GET` | Inspect append-only SHA-256 audit receipts (model ID, prompt hash, cost, latency, verdict) |
 
 ---
 
 ## Evaluation Benchmarks
 
-The evaluation harness (`eval/run_eval.py`) runs against a golden dataset of real public financial filing excerpts (including intentionally missing/unanswerable cases to test abstention):
+The evaluation harness (`eval/run_eval.py`) runs against a 28-case golden dataset spanning 4 borrower packages (`acme_industrial_fy2025`, `maple_logistics_fy2025`, `northstar_energy_fy2025`, and `borealis_retail_fy2025`, including 6 intentionally missing/unanswerable abstention cases):
 
-| Metric | Target | Measured (Run `py eval/run_eval.py`) |
+**Mode:** Offline Deterministic Mode (`LLM_PROVIDER=mock`, `mock-deterministic-extractor-v1`) — full report in [`eval/latest_report.json`](./eval/latest_report.json):
+
+| Metric | Target | Measured (`LLM_PROVIDER=mock`) |
 |---|---|---|
-| **Financial Field Exact Match (<= 0.5% tol.)** | >= 95% | *Populated by eval harness* |
-| **Citation Grounding Rate (Verified Quotes)** | 100% | *Populated by eval harness* |
-| **Unanswerable / Missing-Clause Abstention F1** | >= 95% | *Populated by eval harness* |
-| **Deterministic Covenant Verdict Accuracy** | 100% | *Populated by eval harness* |
-| **End-to-End Memo Latency (p50 / p95)** | < 12s / < 25s | *Populated by eval harness* |
-| **Estimated Cost per Credit Memo** | < \$0.05 | *Populated by eval harness* |
+| **Financial Field Exact Match (<= 0.5% tol.)** | >= 95% | **100.0%** (14/14) |
+| **Citation Grounding Rate (Verified Quotes)** | 100% | **100.0%** (32/32) |
+| **Unanswerable / Missing-Clause Abstention F1** | >= 95% | **100.0%** (P=100.0%, R=100.0%) |
+| **Deterministic Covenant Verdict Accuracy** | 100% | **100.0%** (8/8) |
+| **End-to-End Memo Latency (p50 / p95)** | < 12s / < 25s | **28.32 ms / 29.17 ms** |
+| **Estimated Cost per Credit Memo** | < \$0.05 | **\$0.0000** |
+| **SHA-256 Audit Chain Integrity** | Valid | **PASS** |
 
 ---
 

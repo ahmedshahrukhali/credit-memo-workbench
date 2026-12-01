@@ -1,0 +1,30 @@
+{
+  "doc_id": "acme_industrial_fy2025",
+  "borrower_name": "Acme Industrial Manufacturing Inc.",
+  "industry": "Precision Industrial Manufacturing",
+  "jurisdiction": "Ontario, Canada",
+  "currency": "CAD",
+  "fiscal_period": "FY2025",
+  "pages": [
+    {
+      "page_num": 1,
+      "section": "Borrower Package Cover & Signatory Metadata",
+      "text": "ANNUAL CREDIT COMPLIANCE & FINANCIAL REPORTING PACKAGE\nBorrower: Acme Industrial Manufacturing Inc.\nFiscal Year Ended: December 31, 2025 (FY2025)\nReporting Currency: Canadian Dollars (CAD Millions unless otherwise stated)\nSenior Credit Facility Account: ACCT-884120\nPrimary Banking Transit: 00123-001-7745120\nChief Financial Officer: Claire Bennett (c.bennett@acmeindustrial.ca | 416-555-0184)\nPersonal Guarantor Verification Reference (Director): SIN 412-889-301\nPrepared for Commercial Lending Credit Risk Review."
+    },
+    {
+      "page_num": 2,
+      "section": "Consolidated Statement of Income & EBITDA Reconciliation",
+      "text": "CONSOLIDATED STATEMENT OF INCOME (FY2025, CAD Millions)\nFor the twelve months ended December 31, 2025, Acme Industrial Manufacturing Inc. achieved strong top-line expansion across its North American automation components division.\nRevenue: $485.0M\nCost of Goods Sold: $321.4M\nGross Profit: $163.6M\nSelling, General & Administrative Expenses: $71.6M\nAdjusted EBITDA: $92.0M\nDepreciation & Amortization: $16.4M\nInterest Expense: $14.5M\nCash Taxes: $11.2M\nNet Income: $49.9M"
+    },
+    {
+      "page_num": 3,
+      "section": "Consolidated Balance Sheet & Cash Flow Summary",
+      "text": "CONSOLIDATED BALANCE SHEET & CASH FLOW ITEMS (As at December 31, 2025, CAD Millions)\nLiquidity Position and Debt Obligations:\nCash and Cash Equivalents: $44.5M\nUndrawn Revolving Credit Availability: $65.0M\nSenior Term Loan Principal: $180.0M\nEquipment Finance & Lease Obligations: $31.6M\nTotal Debt: $211.6M\nCapital Expenditures: $18.0M\nScheduled Principal Repayment: $15.0M\nManagement confirms all vendor payables remain current and working capital turnover improved by 6 days year-over-year."
+    },
+    {
+      "page_num": 4,
+      "section": "Credit Agreement Section 7.1 — Financial Covenants",
+      "text": "AMENDED AND RESTATED CREDIT AGREEMENT — SECTION 7.1 FINANCIAL COVENANTS\nTested quarterly on a trailing twelve-month basis with a 10% early-warning headroom threshold:\n1. Total Leverage Ratio (Total Debt to Adjusted EBITDA): Maximum <= 3.50x.\n2. Interest Coverage Ratio (Adjusted EBITDA to Interest Expense): Minimum >= 3.00x.\n3. Debt Service Coverage Ratio (DSCR): Minimum >= 1.25x.\n4. Minimum Liquidity (Cash and Cash Equivalents plus Undrawn Revolving Credit Availability): Minimum >= $25.0M."
+    }
+  ]
+}

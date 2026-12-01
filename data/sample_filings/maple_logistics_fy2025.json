@@ -1,0 +1,30 @@
+{
+  "doc_id": "maple_logistics_fy2025",
+  "borrower_name": "Maple Freight & Cold-Chain Logistics Corp.",
+  "industry": "Cold-Chain Transportation & Warehousing",
+  "jurisdiction": "British Columbia, Canada",
+  "currency": "CAD",
+  "fiscal_period": "FY2025",
+  "pages": [
+    {
+      "page_num": 1,
+      "section": "Borrower Package Cover & Signatory Metadata",
+      "text": "SYNDICATED CREDIT COMPLIANCE SUBMISSION\nBorrower: Maple Freight & Cold-Chain Logistics Corp.\nFiscal Period: FY2025 (Ended December 31, 2025)\nReporting Currency: CAD Millions\nFacility Reference Account: ACCT-552904\nTreasury Contact: David Tremblay (d.tremblay@maplelogistics.ca | (604) 555-0147)\nAuthorized Officer SIN on Guarantee Schedule: 529-410-778\nSubmitted pursuant to Section 6.2 of the Senior Secured Credit Agreement."
+    },
+    {
+      "page_num": 2,
+      "section": "Consolidated Income Statement & Operating Performance",
+      "text": "CONSOLIDATED STATEMENT OF OPERATIONS (FY2025, CAD Millions)\nFuel surcharge volatility and cold-storage facility ramp costs compressed operating margins in H2 FY2025.\nRevenue: $312.4M\nOperating Expenses (excl. D&A): $264.4M\nAdjusted EBITDA: $48.0M\nInterest Expense: $15.2M\nCash Taxes: $4.1M\nNet Earnings: $12.9M"
+    },
+    {
+      "page_num": 3,
+      "section": "Debt Schedule, CapEx & Liquidity Position",
+      "text": "DEBT, CAPEX & LIQUIDITY SCHEDULE (December 31, 2025, CAD Millions)\nCash and Cash Equivalents: $14.2M\nUndrawn Revolving Credit Availability: $22.0M\nTotal Debt: $158.4M\nCapital Expenditures: $11.5M\nScheduled Principal Repayment: $10.0M\nFleet electrification capital outlays were deferred into Q2 FY2026 to preserve revolving credit headroom."
+    },
+    {
+      "page_num": 4,
+      "section": "Credit Agreement Section 8.3 — Financial Covenants",
+      "text": "SENIOR SECURED CREDIT AGREEMENT — SECTION 8.3 FINANCIAL COVENANTS\nBorrower must maintain compliance on each fiscal quarter-end:\n- Total Leverage Ratio: <= 3.50x.\n- Interest Coverage Ratio: >= 3.00x.\n- Debt Service Coverage Ratio (DSCR): >= 1.25x.\n- Minimum Liquidity: >= $25.0M.\nA 10% early-warning buffer applies to all quantitative financial covenants."
+    }
+  ]
+}

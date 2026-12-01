@@ -1,0 +1,19 @@
+{
+  "provider": "mock",
+  "model_id": "mock-deterministic-extractor-v1",
+  "total_cases": 28,
+  "filings_evaluated": 4,
+  "field_exact_match_pct": 100.0,
+  "field_exact_match_counts": "14/14",
+  "citation_grounding_pct": 100.0,
+  "citation_grounding_counts": "32/32",
+  "abstention_precision": 100.0,
+  "abstention_recall": 100.0,
+  "abstention_f1_pct": 100.0,
+  "covenant_verdict_accuracy_pct": 100.0,
+  "covenant_verdict_counts": "8/8",
+  "latency_p50_ms": 28.32,
+  "latency_p95_ms": 29.17,
+  "estimated_cost_per_memo_usd": 0.0,
+  "audit_chain_valid": true
+}

@@ -1,0 +1,25 @@
+{
+  "doc_id": "borealis_retail_fy2025",
+  "borrower_name": "Borealis Specialty Retail Group Inc.",
+  "industry": "Omni-Channel Specialty Retail",
+  "jurisdiction": "Quebec, Canada",
+  "currency": "CAD",
+  "fiscal_period": "FY2025",
+  "pages": [
+    {
+      "page_num": 1,
+      "section": "Interim Borrower Filing Cover",
+      "text": "PRELIMINARY MANAGEMENT FINANCIAL SUMMARY (UNAUDITED DRAFT)\nBorrower: Borealis Specialty Retail Group Inc.\nFiscal Period: FY2025\nCurrency: CAD Millions\nAccount Reference: ACCT-318842\nController Contact: Marc Gagnon (m.gagnon@borealisretail.ca | 514-555-0166)\nNotice: Full cash flow statement notes and revolver borrowing-base certificate are pending final audit sign-off."
+    },
+    {
+      "page_num": 2,
+      "section": "Summary Income & Balance Sheet Excerpt",
+      "text": "SUMMARY FINANCIAL HIGHLIGHTS (FY2025, CAD Millions)\nRevenue: $198.0M\nAdjusted EBITDA: $26.0M\nTotal Debt: $78.0M\nInterest Expense: $6.5M\nCash and Cash Equivalents: $19.0M\nDetailed investing cash outflows, tax schedules, principal amortization schedules, and credit facility availability schedules are omitted from this preliminary package."
+    },
+    {
+      "page_num": 3,
+      "section": "Credit Agreement Section 5.4 — Financial Covenants",
+      "text": "CREDIT FACILITY SCHEDULE — SECTION 5.4 FINANCIAL COVENANTS\nBorrower is subject to the following maintenance covenants:\n- Total Leverage Ratio: <= 3.50x.\n- Interest Coverage Ratio: >= 3.00x.\n- Debt Service Coverage Ratio (DSCR): >= 1.25x.\n- Minimum Liquidity: >= $25.0M."
+    }
+  ]
+}

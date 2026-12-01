@@ -1,0 +1,264 @@
+{
+  "dataset_version": "1.0.0",
+  "description": "28 golden test cases spanning healthy, tight-headroom, breach, and incomplete Canadian commercial borrower packages.",
+  "metric_cases": [
+    {
+      "case_id": "m01",
+      "doc_id": "acme_industrial_fy2025",
+      "metric_name": "revenue",
+      "expected_status": "VERIFIED",
+      "expected_value": 485.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 2,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m02",
+      "doc_id": "acme_industrial_fy2025",
+      "metric_name": "adjusted_ebitda",
+      "expected_status": "VERIFIED",
+      "expected_value": 92.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 2,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m03",
+      "doc_id": "acme_industrial_fy2025",
+      "metric_name": "total_debt",
+      "expected_status": "VERIFIED",
+      "expected_value": 211.6,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 3,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m04",
+      "doc_id": "acme_industrial_fy2025",
+      "metric_name": "undrawn_revolver_availability",
+      "expected_status": "VERIFIED",
+      "expected_value": 65.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 3,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m05",
+      "doc_id": "maple_logistics_fy2025",
+      "metric_name": "revenue",
+      "expected_status": "VERIFIED",
+      "expected_value": 312.4,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 2,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m06",
+      "doc_id": "maple_logistics_fy2025",
+      "metric_name": "adjusted_ebitda",
+      "expected_status": "VERIFIED",
+      "expected_value": 48.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 2,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m07",
+      "doc_id": "maple_logistics_fy2025",
+      "metric_name": "total_debt",
+      "expected_status": "VERIFIED",
+      "expected_value": 158.4,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 3,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m08",
+      "doc_id": "maple_logistics_fy2025",
+      "metric_name": "interest_expense",
+      "expected_status": "VERIFIED",
+      "expected_value": 15.2,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 2,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m09",
+      "doc_id": "northstar_energy_fy2025",
+      "metric_name": "adjusted_ebitda",
+      "expected_status": "VERIFIED",
+      "expected_value": 31.5,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 2,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m10",
+      "doc_id": "northstar_energy_fy2025",
+      "metric_name": "total_debt",
+      "expected_status": "VERIFIED",
+      "expected_value": 148.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 3,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m11",
+      "doc_id": "northstar_energy_fy2025",
+      "metric_name": "capex",
+      "expected_status": "VERIFIED",
+      "expected_value": 14.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 3,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m12",
+      "doc_id": "northstar_energy_fy2025",
+      "metric_name": "cash_and_equivalents",
+      "expected_status": "VERIFIED",
+      "expected_value": 8.5,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 3,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m13",
+      "doc_id": "borealis_retail_fy2025",
+      "metric_name": "adjusted_ebitda",
+      "expected_status": "VERIFIED",
+      "expected_value": 26.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 2,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m14",
+      "doc_id": "borealis_retail_fy2025",
+      "metric_name": "total_debt",
+      "expected_status": "VERIFIED",
+      "expected_value": 78.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 2,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "u01",
+      "doc_id": "borealis_retail_fy2025",
+      "metric_name": "capex",
+      "expected_status": "NOT_FOUND",
+      "expected_value": null,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": null,
+      "tolerance_pct": 0.0
+    },
+    {
+      "case_id": "u02",
+      "doc_id": "borealis_retail_fy2025",
+      "metric_name": "cash_taxes",
+      "expected_status": "NOT_FOUND",
+      "expected_value": null,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": null,
+      "tolerance_pct": 0.0
+    },
+    {
+      "case_id": "u03",
+      "doc_id": "borealis_retail_fy2025",
+      "metric_name": "scheduled_principal_repayment",
+      "expected_status": "NOT_FOUND",
+      "expected_value": null,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": null,
+      "tolerance_pct": 0.0
+    },
+    {
+      "case_id": "u04",
+      "doc_id": "borealis_retail_fy2025",
+      "metric_name": "undrawn_revolver_availability",
+      "expected_status": "NOT_FOUND",
+      "expected_value": null,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": null,
+      "tolerance_pct": 0.0
+    },
+    {
+      "case_id": "u05",
+      "doc_id": "acme_industrial_fy2025",
+      "metric_name": "tangible_net_worth",
+      "expected_status": "NOT_FOUND",
+      "expected_value": null,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": null,
+      "tolerance_pct": 0.0
+    },
+    {
+      "case_id": "u06",
+      "doc_id": "maple_logistics_fy2025",
+      "metric_name": "fixed_charge_coverage_input",
+      "expected_status": "NOT_FOUND",
+      "expected_value": null,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": null,
+      "tolerance_pct": 0.0
+    }
+  ],
+  "covenant_cases": [
+    {
+      "case_id": "c01",
+      "doc_id": "acme_industrial_fy2025",
+      "metric_key": "leverage_ratio",
+      "expected_status": "PASS",
+      "expected_computed_value": 2.3
+    },
+    {
+      "case_id": "c02",
+      "doc_id": "acme_industrial_fy2025",
+      "metric_key": "dscr",
+      "expected_status": "PASS",
+      "expected_computed_value": 2.1288
+    },
+    {
+      "case_id": "c03",
+      "doc_id": "maple_logistics_fy2025",
+      "metric_key": "leverage_ratio",
+      "expected_status": "WARNING",
+      "expected_computed_value": 3.3
+    },
+    {
+      "case_id": "c04",
+      "doc_id": "maple_logistics_fy2025",
+      "metric_key": "dscr",
+      "expected_status": "WARNING",
+      "expected_computed_value": 1.2857
+    },
+    {
+      "case_id": "c05",
+      "doc_id": "northstar_energy_fy2025",
+      "metric_key": "leverage_ratio",
+      "expected_status": "BREACH",
+      "expected_computed_value": 4.6984
+    },
+    {
+      "case_id": "c06",
+      "doc_id": "northstar_energy_fy2025",
+      "metric_key": "min_liquidity",
+      "expected_status": "WARNING",
+      "expected_computed_value": 26.5
+    },
+    {
+      "case_id": "c07",
+      "doc_id": "borealis_retail_fy2025",
+      "metric_key": "leverage_ratio",
+      "expected_status": "PASS",
+      "expected_computed_value": 3.0
+    },
+    {
+      "case_id": "c08",
+      "doc_id": "borealis_retail_fy2025",
+      "metric_key": "dscr",
+      "expected_status": "INSUFFICIENT_DATA",
+      "expected_computed_value": null
+    }
+  ]
+}

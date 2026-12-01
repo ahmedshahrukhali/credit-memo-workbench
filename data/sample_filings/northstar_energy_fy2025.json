@@ -1,0 +1,30 @@
+{
+  "doc_id": "northstar_energy_fy2025",
+  "borrower_name": "NorthStar Midstream Energy Services Ltd.",
+  "industry": "Energy Infrastructure & Field Services",
+  "jurisdiction": "Alberta, Canada",
+  "currency": "CAD",
+  "fiscal_period": "FY2025",
+  "pages": [
+    {
+      "page_num": 1,
+      "section": "Borrower Package Cover & Signatory Metadata",
+      "text": "QUARTERLY & ANNUAL COVENANT COMPLIANCE CERTIFICATE\nBorrower: NorthStar Midstream Energy Services Ltd.\nFiscal Year: FY2025 (Ended December 31, 2025)\nReporting Basis: CAD Millions (Audited)\nSyndicated Facility Account: ACCT-903418\nVP Finance Contact: Priya Nair (p.nair@northstarenergy.ca | 403-555-0193)\nOfficer Identity Reference: SIN 601-234-889\nNote: Borrower has requested a formal covenant waiver discussion with the Agent Bank."
+    },
+    {
+      "page_num": 2,
+      "section": "Statement of Operations & Margin Compression",
+      "text": "CONSOLIDATED FINANCIAL PERFORMANCE (FY2025, CAD Millions)\nLower pipeline utilization in Western Canada and unscheduled turnaround maintenance materially reduced cash flow.\nRevenue: $274.0M\nAdjusted EBITDA: $31.5M\nInterest Expense: $16.8M\nCash Taxes: $2.5M\nLoss Before Extraordinary Items: -$4.2M"
+    },
+    {
+      "page_num": 3,
+      "section": "Leverage, Principal Amortization & Liquidity",
+      "text": "CAPITALIZATION & CASH FLOW OBLIGATIONS (December 31, 2025, CAD Millions)\nTotal Debt: $148.0M\nScheduled Principal Repayment: $12.0M\nCapital Expenditures: $14.0M\nCash and Cash Equivalents: $8.5M\nUndrawn Revolving Credit Availability: $18.0M\nBorrower drew $22.0M on its operating revolver during Q4 to fund turnaround payables."
+    },
+    {
+      "page_num": 4,
+      "section": "Credit Agreement Article IX — Maintenance Covenants",
+      "text": "TERM & REVOLVING CREDIT AGREEMENT — ARTICLE IX MAINTENANCE COVENANTS\nThe Borrower shall not permit:\n1. Total Leverage Ratio to exceed <= 3.50x at any fiscal quarter end.\n2. Interest Coverage Ratio to be less than >= 3.00x.\n3. Debt Service Coverage Ratio (DSCR) to be less than >= 1.25x.\n4. Minimum Liquidity to fall below >= $25.0M."
+    }
+  ]
+}
