@@ -65,19 +65,24 @@ flowchart TD
 
 ## Evaluation Benchmarks
 
-The evaluation harness (`eval/run_eval.py`) runs against a 28-case golden dataset spanning 4 borrower packages (`acme_industrial_fy2025`, `maple_logistics_fy2025`, `northstar_energy_fy2025`, and `borealis_retail_fy2025`, including 6 intentionally missing/unanswerable abstention cases):
+The evaluation harness (`eval/run_eval.py`) runs against a **44-case golden dataset** spanning **6 borrower packages** — 4 canonical scenarios (`acme_industrial_fy2025`, `maple_logistics_fy2025`, `northstar_energy_fy2025`, `borealis_retail_fy2025`) plus **2 multi-page SEC EDGAR FY2024 Form 10-K packages** (`cpkc_fy2024_10k` and `enbridge_fy2024_10k`), including 8 intentionally missing/unanswerable abstention cases:
 
-**Mode:** Offline Deterministic Mode (`LLM_PROVIDER=mock`, `mock-deterministic-extractor-v1`) — full report in [`eval/latest_report.json`](./eval/latest_report.json):
+| Metric | Target | Offline Deterministic (`LLM_PROVIDER=mock`) | Live LLM (`gemini:gemini-flash-lite-latest`) |
+|---|---|---|---|
+| **Financial Field Exact Match (<= 0.5% tol.)** | >= 95% | **100.0%** (22/22) | **100.0%** (22/22) |
+| **Citation Grounding Rate (Verified Quotes)** | 100% | **100.0%** (50/50) | **100.0%** (50/50) |
+| **Unanswerable / Missing-Clause Abstention F1** | >= 95% | **100.0%** (P=100.0%, R=100.0%) | **100.0%** (P=100.0%, R=100.0%) |
+| **Deterministic Covenant Verdict Accuracy** | 100% | **100.0%** (14/14) | **100.0%** (14/14) |
+| **End-to-End Memo Latency (p50 / p95)** | < 12s / < 25s | **44.39 ms / 52.20 ms** | **4,846.78 ms / 9,585.10 ms** |
+| **Estimated Cost per Credit Memo** | < \$0.05 | **\$0.0000** | **\$0.0006** |
+| **SHA-256 Audit Chain Integrity** | Valid | **PASS** | **PASS** |
 
-| Metric | Target | Measured (`LLM_PROVIDER=mock`) |
-|---|---|---|
-| **Financial Field Exact Match (<= 0.5% tol.)** | >= 95% | **100.0%** (14/14) |
-| **Citation Grounding Rate (Verified Quotes)** | 100% | **100.0%** (32/32) |
-| **Unanswerable / Missing-Clause Abstention F1** | >= 95% | **100.0%** (P=100.0%, R=100.0%) |
-| **Deterministic Covenant Verdict Accuracy** | 100% | **100.0%** (8/8) |
-| **End-to-End Memo Latency (p50 / p95)** | < 12s / < 25s | **28.32 ms / 29.17 ms** |
-| **Estimated Cost per Credit Memo** | < \$0.05 | **\$0.0000** |
-| **SHA-256 Audit Chain Integrity** | Valid | **PASS** |
+Full reproducible JSON reports: [`eval/latest_report.json`](./eval/latest_report.json) (`mock`) and [`eval/latest_report_gemini.json`](./eval/latest_report_gemini.json) (`gemini`).
+
+### Real-World Filing Stress Tests (CPKC & Enbridge FY2024 10-K)
+- **Comparative Multi-Year Column Grounding:** `citation_verifier.py` binds pipe-delimited table rows (`FY2024 | FY2023 | FY2022`) to the target `fiscal_period` header column so citing a prior-year figure is automatically rejected as `UNVERIFIED`.
+- **Accounting Parentheses & Mixed Scales:** Outflow lines formatted in accounting parentheses such as `(801.0)` and `(2,825.0)` verify cleanly, and mixed-scale schedules (`CAD Thousands` for Enbridge Note 18 revolver liquidity `11,200,000` vs. `CAD Millions` elsewhere) normalize deterministically via `Decimal` math (`$13,003.0M` total liquidity).
+- **Distractor Filtering & Retry Hardening:** Top-K RRF hybrid retrieval filters out non-financial Risk Factors, Legal Proceedings, and Accounting Policy pages before LLM extraction, while live provider adapters strip markdown fences and retry transient `429`/`5xx` responses with exponential backoff.
 
 ---
 

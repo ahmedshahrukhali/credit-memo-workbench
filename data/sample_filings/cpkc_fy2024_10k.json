@@ -1,0 +1,60 @@
+{
+  "doc_id": "cpkc_fy2024_10k",
+  "borrower_name": "Canadian Pacific Kansas City Limited",
+  "industry": "Class I Freight Railway (SEC Form 10-K, CIK 0000016875)",
+  "jurisdiction": "Alberta, Canada",
+  "currency": "CAD",
+  "fiscal_period": "FY2024",
+  "pages": [
+    {
+      "page_num": 1,
+      "section": "Form 10-K Cover & Borrower Package Metadata",
+      "text": "UNITED STATES SECURITIES AND EXCHANGE COMMISSION — FORM 10-K (EXCERPT PACKAGE)\nRegistrant: Canadian Pacific Kansas City Limited (CIK: 0000016875 | Accession: 0000016875-25-000008)\nFiscal Year Ended: December 31, 2024 (FY2024)\nReporting Currency: Canadian Dollars (CAD Millions unless otherwise noted)\nTreasury Compliance Contact: treasury.desk@cpkcr.ca | 403-555-0140\nSyndicated Facility Reference: ACCT-774109\nPrepared for Commercial Credit Underwriting and Maintenance Covenant Verification."
+    },
+    {
+      "page_num": 2,
+      "section": "Item 1A — Risk Factors: Rail Safety, Labour & Cross-Border Trade",
+      "text": "ITEM 1A. RISK FACTORS — OPERATIONAL & REGULATORY DISCLOSURES\nCPKC operates approximately 20,000 route miles spanning Canada, the United States, and Mexico. Severe winter weather in the Canadian Rockies, derailment remediation costs, collective bargaining negotiations with running-trades unions, and cross-border customs inspections could temporarily reduce train velocity and increase operating ratios.\nNo quantitative maintenance covenant thresholds or consolidated income figures are reported in this narrative section."
+    },
+    {
+      "page_num": 3,
+      "section": "Item 3 — Legal Proceedings & Environmental Contingencies",
+      "text": "ITEM 3. LEGAL PROCEEDINGS & ENVIRONMENTAL REMEDIATION\nIn the ordinary course of freight rail operations, the Company is party to litigation, personal injury claims, and legacy soil remediation proceedings across provincial and state jurisdictions. Management accrues environmental liabilities when losses are probable and reasonably estimable. As at December 31, 2024, environmental accruals remain within routine operating reserves and do not trigger material adverse change clauses."
+    },
+    {
+      "page_num": 4,
+      "section": "Item 8 — Consolidated Statements of Income & EBITDA Bridge",
+      "text": "CONSOLIDATED STATEMENTS OF INCOME & NON-GAAP EBITDA RECONCILIATION (CAD Millions)\nLine Item | FY2024 | FY2023 | FY2022\nTotal Revenues | 14,546.0 | 12,555.0 | 8,814.0\nOperating Income | 5,179.0 | 4,388.0 | 3,329.0\nDepreciation and Amortization | 1,900.0 | 1,543.0 | 853.0\nAdjusted EBITDA (Operating Income + D&A) | 7,079.0 | 5,931.0 | 4,182.0\nInterest Expense (Net) | (801.0) | (771.0) | (652.0)\nNet Income Attributable to Controlling Shareholders | 3,718.0 | 3,925.0 | 3,517.0"
+    },
+    {
+      "page_num": 5,
+      "section": "Note 2 — Significant Accounting Policies & KCS Combination",
+      "text": "NOTE 2. SIGNIFICANT ACCOUNTING POLICIES & KANSAS CITY SOUTHERN INTEGRATION\nOn April 14, 2023, CPKC assumed control of Kansas City Southern and consolidated KCS operations prospectively. Comparative FY2023 results include KCS from the acquisition control date, whereas FY2024 reflects a full twelve months of combined single-line North American operations. Property, plant, and equipment is depreciated on a straight-line group basis."
+    },
+    {
+      "page_num": 6,
+      "section": "Item 8 — Consolidated Balance Sheets (Cash & Debt Schedule)",
+      "text": "CONSOLIDATED BALANCE SHEETS — LIQUIDITY & CAPITALIZATION (As at December 31, CAD Millions)\nLine Item | FY2024 | FY2023 | FY2022\nCash and Cash Equivalents | 739.0 | 464.0 | 451.0\nShort-Term Borrowings | 288.0 | 0.0 | 0.0\nCurrent Portion of Long-Term Debt | 2,805.0 | 3,133.0 | 1,517.0\nLong-Term Debt and Finance Leases | 19,804.0 | 19,351.0 | 18,141.0\nTotal Debt | 22,897.0 | 22,484.0 | 19,658.0"
+    },
+    {
+      "page_num": 7,
+      "section": "Item 8 — Consolidated Statements of Cash Flows & Maturities",
+      "text": "CONSOLIDATED STATEMENTS OF CASH FLOWS & DEBT MATURITIES (CAD Millions)\nLine Item | FY2024 | FY2023 | FY2022\nCash Provided by Operating Activities | 5,274.0 | 4,141.0 | 4,090.0\nCapital Expenditures (Additions to Properties) | (2,825.0) | (2,468.0) | (1,557.0)\nCash Taxes (Income Taxes Paid, Net) | (958.0) | (906.0) | (408.0)\nScheduled Principal Repayment (Next 12 Months) | (2,805.0) | (3,133.0) | (1,517.0)"
+    },
+    {
+      "page_num": 8,
+      "section": "Item 7A — Fuel Surcharge & Foreign Exchange Risk Disclosures",
+      "text": "ITEM 7A. QUANTITATIVE & QUALITATIVE DISCLOSURES ABOUT MARKET RISK\nApproximately 65% of CPKC revenues are denominated in U.S. dollars or Mexican pesos, creating translational exposure to CAD/USD exchange rate fluctuations. A $0.01 appreciation in the Canadian dollar against the U.S. dollar reduces annualized operating income by approximately $38.0M before natural USD debt-service offsets."
+    },
+    {
+      "page_num": 9,
+      "section": "Note 16 — Revolving Credit Facility & Committed Liquidity",
+      "text": "NOTE 16. SYNDICATED REVOLVING CREDIT FACILITY (CAD Millions)\nLine Item | FY2024 | FY2023 | FY2022\nCommitted Revolving Credit Facility Capacity | 2,688.0 | 2,200.0 | 1,950.0\nUndrawn Revolving Credit Availability | 2,400.0 | 2,200.0 | 1,950.0\nThe five-year revolving facility backstops CPKC's commercial paper program and matures in June 2029."
+    },
+    {
+      "page_num": 10,
+      "section": "Credit Agreement Schedule — Maintenance Covenants",
+      "text": "SENIOR SYNDICATED CREDIT FACILITY — MAINTENANCE COVENANTS\nEvaluated quarterly on a consolidated trailing twelve-month basis (10% early-warning buffer):\n1. Total Leverage Ratio: <= 3.50x.\n2. Interest Coverage Ratio: >= 3.00x.\n3. Debt Service Coverage Ratio (DSCR): >= 1.25x.\n4. Minimum Liquidity: >= $1000.0M."
+    }
+  ]
+}

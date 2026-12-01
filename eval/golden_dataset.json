@@ -1,6 +1,6 @@
 {
-  "dataset_version": "1.0.0",
-  "description": "28 golden test cases spanning healthy, tight-headroom, breach, and incomplete Canadian commercial borrower packages.",
+  "dataset_version": "2.0.0",
+  "description": "44 golden test cases spanning 4 synthetic borrower scenarios plus 2 multi-year SEC EDGAR Form 10-K packages (CPKC & Enbridge).",
   "metric_cases": [
     {
       "case_id": "m01",
@@ -143,6 +143,86 @@
       "tolerance_pct": 0.005
     },
     {
+      "case_id": "m15",
+      "doc_id": "cpkc_fy2024_10k",
+      "metric_name": "revenue",
+      "expected_status": "VERIFIED",
+      "expected_value": 14546.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 4,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m16",
+      "doc_id": "cpkc_fy2024_10k",
+      "metric_name": "adjusted_ebitda",
+      "expected_status": "VERIFIED",
+      "expected_value": 7079.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 4,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m17",
+      "doc_id": "cpkc_fy2024_10k",
+      "metric_name": "interest_expense",
+      "expected_status": "VERIFIED",
+      "expected_value": 801.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 4,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m18",
+      "doc_id": "cpkc_fy2024_10k",
+      "metric_name": "total_debt",
+      "expected_status": "VERIFIED",
+      "expected_value": 22897.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 6,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m19",
+      "doc_id": "enbridge_fy2024_10k",
+      "metric_name": "adjusted_ebitda",
+      "expected_status": "VERIFIED",
+      "expected_value": 18600.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 4,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m20",
+      "doc_id": "enbridge_fy2024_10k",
+      "metric_name": "total_debt",
+      "expected_status": "VERIFIED",
+      "expected_value": 101667.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 6,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m21",
+      "doc_id": "enbridge_fy2024_10k",
+      "metric_name": "capex",
+      "expected_status": "VERIFIED",
+      "expected_value": 6711.0,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": 7,
+      "tolerance_pct": 0.005
+    },
+    {
+      "case_id": "m22",
+      "doc_id": "enbridge_fy2024_10k",
+      "metric_name": "undrawn_revolver_availability",
+      "expected_status": "VERIFIED",
+      "expected_value": 11200000.0,
+      "unit_scale": "THOUSANDS",
+      "expected_page_num": 9,
+      "tolerance_pct": 0.005
+    },
+    {
       "case_id": "u01",
       "doc_id": "borealis_retail_fy2025",
       "metric_name": "capex",
@@ -195,6 +275,26 @@
     {
       "case_id": "u06",
       "doc_id": "maple_logistics_fy2025",
+      "metric_name": "fixed_charge_coverage_input",
+      "expected_status": "NOT_FOUND",
+      "expected_value": null,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": null,
+      "tolerance_pct": 0.0
+    },
+    {
+      "case_id": "u07",
+      "doc_id": "cpkc_fy2024_10k",
+      "metric_name": "tangible_net_worth",
+      "expected_status": "NOT_FOUND",
+      "expected_value": null,
+      "unit_scale": "MILLIONS",
+      "expected_page_num": null,
+      "tolerance_pct": 0.0
+    },
+    {
+      "case_id": "u08",
+      "doc_id": "enbridge_fy2024_10k",
       "metric_name": "fixed_charge_coverage_input",
       "expected_status": "NOT_FOUND",
       "expected_value": null,
@@ -259,6 +359,48 @@
       "metric_key": "dscr",
       "expected_status": "INSUFFICIENT_DATA",
       "expected_computed_value": null
+    },
+    {
+      "case_id": "c09",
+      "doc_id": "cpkc_fy2024_10k",
+      "metric_key": "leverage_ratio",
+      "expected_status": "WARNING",
+      "expected_computed_value": 3.2345
+    },
+    {
+      "case_id": "c10",
+      "doc_id": "cpkc_fy2024_10k",
+      "metric_key": "interest_coverage",
+      "expected_status": "PASS",
+      "expected_computed_value": 8.8377
+    },
+    {
+      "case_id": "c11",
+      "doc_id": "cpkc_fy2024_10k",
+      "metric_key": "dscr",
+      "expected_status": "BREACH",
+      "expected_computed_value": 0.914
+    },
+    {
+      "case_id": "c12",
+      "doc_id": "enbridge_fy2024_10k",
+      "metric_key": "leverage_ratio",
+      "expected_status": "WARNING",
+      "expected_computed_value": 5.466
+    },
+    {
+      "case_id": "c13",
+      "doc_id": "enbridge_fy2024_10k",
+      "metric_key": "dscr",
+      "expected_status": "BREACH",
+      "expected_computed_value": 0.9082
+    },
+    {
+      "case_id": "c14",
+      "doc_id": "enbridge_fy2024_10k",
+      "metric_key": "min_liquidity",
+      "expected_status": "PASS",
+      "expected_computed_value": 13003.0
     }
   ]
 }

@@ -1,0 +1,60 @@
+{
+  "doc_id": "enbridge_fy2024_10k",
+  "borrower_name": "Enbridge Inc.",
+  "industry": "Energy Infrastructure & Regulated Utilities (SEC Form 10-K, CIK 0000895728)",
+  "jurisdiction": "Alberta, Canada",
+  "currency": "CAD",
+  "fiscal_period": "FY2024",
+  "pages": [
+    {
+      "page_num": 1,
+      "section": "Form 10-K Cover & Borrower Package Metadata",
+      "text": "UNITED STATES SECURITIES AND EXCHANGE COMMISSION — FORM 10-K (EXCERPT PACKAGE)\nRegistrant: Enbridge Inc. (CIK: 0000895728 | Accession: 0000895728-25-000006)\nFiscal Year Ended: December 31, 2024 (FY2024)\nReporting Currency: Canadian Dollars (CAD Millions unless noted in schedule header)\nCorporate Treasury Contact: treasury.reporting@enbridge.ca | (403) 555-0177\nCredit Facility Account Reference: ACCT-640219\nPrepared for Commercial Banking Credit Risk & Covenant Compliance Review."
+    },
+    {
+      "page_num": 2,
+      "section": "Item 1 — Business Segments: Liquids Pipelines & Gas Transmission",
+      "text": "ITEM 1. BUSINESS OVERVIEW — INFRASTRUCTURE SEGMENTS\nEnbridge operates the Mainline liquids pipeline system transporting over 3.0 million barrels per day of crude oil across North America alongside interstate natural gas transmission corridors. Regulated take-or-pay and cost-of-service contracts underpin approximately 98% of annual cash flows."
+    },
+    {
+      "page_num": 3,
+      "section": "Item 7 — U.S. Gas Utility Acquisitions & Regulatory Approvals",
+      "text": "ITEM 7. MD&A — GAS DISTRIBUTION UTILITY ACQUISITIONS\nDuring FY2024, Enbridge completed the acquisitions of East Ohio Gas, Questar Gas, and Public Service Company of North Carolina, expanding its regulated natural gas utility footprint across Ohio, Utah, Wyoming, Idaho, and North Carolina. Acquisition financing combined senior unsecured notes, hybrid subordinated debt, and common equity issuances."
+    },
+    {
+      "page_num": 4,
+      "section": "Item 8 — Consolidated Statements of Earnings & Adjusted EBITDA",
+      "text": "CONSOLIDATED STATEMENTS OF EARNINGS & ADJUSTED EBITDA BRIDGE (CAD Millions)\nLine Item | FY2024 | FY2023 | FY2022\nTotal Revenues | 53,473.0 | 43,649.0 | 53,309.0\nOperating Income | 9,649.0 | 8,651.0 | 5,178.0\nDepreciation and Amortization | 5,167.0 | 4,613.0 | 4,317.0\nAdjusted EBITDA | 18,600.0 | 16,500.0 | 15,500.0\nInterest Expense | (4,419.0) | (3,812.0) | (3,179.0)"
+    },
+    {
+      "page_num": 5,
+      "section": "Note 21 — Derivative Financial Instruments & Hedging",
+      "text": "NOTE 21. DERIVATIVE FINANCIAL INSTRUMENTS & COMMODITY HEDGING\nEnbridge enters into interest rate swaps, cross-currency swaps, and commodity forward contracts to stabilize cash flow variability. Hedge accounting is elected under ASC 815 for qualifying cash flow and net investment hedges. Fair value mark-to-market swings are recorded through Other Comprehensive Income."
+    },
+    {
+      "page_num": 6,
+      "section": "Item 8 — Consolidated Statements of Financial Position",
+      "text": "CONSOLIDATED STATEMENTS OF FINANCIAL POSITION — CASH & DEBT (As at December 31, CAD Millions)\nLine Item | FY2024 | FY2023 | FY2022\nCash and Cash Equivalents | 1,803.0 | 5,901.0 | 861.0\nShort-Term Borrowings | 529.0 | 400.0 | 1,996.0\nCurrent Maturities of Long-Term Debt | 7,724.0 | 6,067.0 | 5,120.0\nLong-Term Debt and Finance Leases | 93,414.0 | 74,715.0 | 72,939.0\nTotal Debt | 101,667.0 | 81,182.0 | 80,055.0"
+    },
+    {
+      "page_num": 7,
+      "section": "Item 8 — Consolidated Statements of Cash Flows",
+      "text": "CONSOLIDATED STATEMENTS OF CASH FLOWS & PRINCIPAL OBLIGATIONS (CAD Millions)\nLine Item | FY2024 | FY2023 | FY2022\nCash Provided by Operating Activities | 12,612.0 | 14,199.0 | 11,237.0\nCapital Expenditures | (6,711.0) | (4,654.0) | (4,647.0)\nCash Taxes | (861.0) | (578.0) | (495.0)\nScheduled Principal Repayment | (7,724.0) | (6,067.0) | (5,120.0)"
+    },
+    {
+      "page_num": 8,
+      "section": "Note 26 — Asset Retirement & Environmental Compliance",
+      "text": "NOTE 26. ASSET RETIREMENT OBLIGATIONS & ENVIRONMENTAL COMMITMENTS\nEnbridge maintains long-dated asset retirement obligations associated with pipeline abandonment and terminal decommissioning. Discounted obligations are accreted annually and reviewed alongside provincial and federal energy regulator funding rules."
+    },
+    {
+      "page_num": 9,
+      "section": "Note 18 — Syndicated Credit Facilities (Reported in CAD Thousands)",
+      "text": "CREDIT FACILITY LIQUIDITY SCHEDULE (CAD Thousands)\nLine Item | FY2024 | FY2023 | FY2022\nTotal Committed Bank Credit Facilities | 21,950,000 | 19,800,000 | 18,500,000\nUndrawn Revolving Credit Availability | 11,200,000 | 10,450,000 | 9,800,000\nCommercial paper backstop availability is reported in CAD thousands in Note 18."
+    },
+    {
+      "page_num": 10,
+      "section": "Credit Agreement Article VII — Maintenance Covenants",
+      "text": "SYNDICATED TERM & REVOLVING FACILITY — ARTICLE VII MAINTENANCE COVENANTS\nConsolidated maintenance covenants tested quarterly (10% early-warning headroom threshold):\n1. Total Leverage Ratio: <= 5.50x.\n2. Interest Coverage Ratio: >= 3.00x.\n3. Debt Service Coverage Ratio (DSCR): >= 1.00x.\n4. Minimum Liquidity: >= $2500.0M."
+    }
+  ]
+}

@@ -16,7 +16,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    llm_provider: Literal["mock", "azure_openai", "openai", "anthropic"] = "mock"
+    llm_provider: Literal["mock", "azure_openai", "openai", "anthropic", "gemini"] = "mock"
     azure_openai_endpoint: Optional[str] = None
     azure_openai_api_key: Optional[str] = None
     azure_openai_deployment: Optional[str] = None
@@ -27,6 +27,9 @@ class Settings(BaseSettings):
 
     anthropic_api_key: Optional[str] = None
     anthropic_model: str = "claude-3-5-sonnet-20241022"
+
+    gemini_api_key: Optional[str] = None
+    gemini_model: str = "gemini-flash-lite-latest"
 
     qdrant_url: Optional[str] = None
     audit_db_path: str = "credit_memo_workbench.db"

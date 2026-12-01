@@ -79,6 +79,8 @@ def test_health_ui_and_samples(tmp_path: Path) -> None:
         "maple_logistics_fy2025",
         "northstar_energy_fy2025",
         "borealis_retail_fy2025",
+        "cpkc_fy2024_10k",
+        "enbridge_fy2024_10k",
     }.issubset(doc_ids)
 
 
@@ -182,3 +184,33 @@ def test_ingest_text_and_upload_pdf_pipeline(tmp_path: Path) -> None:
     pdf_memo = client.post("/api/v1/memos/generate", json={"doc_id": "huron_pdf_fy2025"})
     assert pdf_memo.status_code == 200
     assert all(c["status"] == "PASS" for c in pdf_memo.json()["covenant_results"])
+
+
+def test_sec_edgar_10k_multi_year_and_mixed_scale_e2e(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+
+    # CPKC 10-K: multi-year comparative tables + accounting parentheses + DSCR BREACH
+    cpkc = client.post("/api/v1/memos/generate", json={"doc_id": "cpkc_fy2024_10k"})
+    assert cpkc.status_code == 200
+    cpkc_body = cpkc.json()
+    cpkc_metrics = {m["name"]: m for m in cpkc_body["extracted_metrics"]}
+    assert cpkc_metrics["revenue"]["value"] == 14546.0
+    assert cpkc_metrics["interest_expense"]["value"] == 801.0
+    assert cpkc_metrics["interest_expense"]["status"] == "VERIFIED"
+    cpkc_covs = {c["metric_key"]: c for c in cpkc_body["covenant_results"]}
+    assert cpkc_covs["leverage_ratio"]["status"] == "WARNING"
+    assert cpkc_covs["interest_coverage"]["status"] == "PASS"
+    assert cpkc_covs["dscr"]["status"] == "BREACH"
+
+    # Enbridge 10-K: Note 18 in CAD Thousands (11,200,000) -> $13,003.0M liquidity PASS
+    enb = client.post("/api/v1/memos/generate", json={"doc_id": "enbridge_fy2024_10k"})
+    assert enb.status_code == 200
+    enb_body = enb.json()
+    enb_metrics = {m["name"]: m for m in enb_body["extracted_metrics"]}
+    assert enb_metrics["undrawn_revolver_availability"]["unit_scale"] == "THOUSANDS"
+    assert enb_metrics["undrawn_revolver_availability"]["value"] == 11200000.0
+    enb_covs = {c["metric_key"]: c for c in enb_body["covenant_results"]}
+    assert enb_covs["leverage_ratio"]["status"] == "WARNING"
+    assert enb_covs["min_liquidity"]["computed_value"] == 13003.0
+    assert enb_covs["min_liquidity"]["status"] == "PASS"
+    assert enb_covs["dscr"]["status"] == "BREACH"

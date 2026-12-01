@@ -1,4 +1,4 @@
-"""Provider-agnostic LLM extraction & drafting clients (offline mock + Azure/OpenAI/Anthropic)."""
+"""Provider-agnostic LLM extraction & drafting clients (offline mock + Azure/OpenAI/Anthropic/Gemini)."""
 
 from __future__ import annotations
 
@@ -21,12 +21,41 @@ from .models import (
     IngestedDocument,
 )
 
-PROMPT_TEMPLATE_VERSION = "cmw-extract-v1.0"
+PROMPT_TEMPLATE_VERSION = "cmw-extract-v1.1"
 EXTRACTION_PROMPT_TEMPLATE = """You are a commercial credit analyst extraction engine.
-Given sanitized borrower filing excerpts, extract ONLY explicitly stated financial metrics and covenant rules.
-NEVER calculate ratios or fill missing values with 0. If a field is absent, return status="NOT_FOUND" and value=null.
-Every non-null metric and covenant rule MUST include doc_id, page_num, and an exact verbatim quote_span from that page.
-Return valid JSON matching {"metrics": [...], "covenants": [...]}."""
+Given sanitized borrower filing excerpts, extract ONLY explicitly stated financial metrics and covenant rules for the requested target fiscal_period.
+
+Rules:
+1. NEVER calculate ratios, combine lines, or substitute 0 for missing items. If a metric is absent, return status="NOT_FOUND", value=null, citation=null.
+2. In multi-year comparative tables (e.g. "Line Item | FY2024 | FY2023 | FY2022"), select ONLY the column matching the target fiscal_period.
+3. For expense/outflow items shown in accounting parentheses like (801.0) or (2,825.0), extract a positive magnitude (801.0, 2825.0).
+4. Set unit_scale to "THOUSANDS" when the table/schedule header states Thousands; otherwise "MILLIONS".
+5. Every non-null metric and covenant rule MUST include citation: {"doc_id": ..., "page_num": <int>, "quote_span": "<exact verbatim single line from that page>"}.
+
+Return ONLY valid JSON matching:
+{
+  "metrics": [
+    {
+      "name": "<one of the canonical metric names>",
+      "value": <float or null>,
+      "currency": "CAD",
+      "unit_scale": "MILLIONS" | "THOUSANDS" | "UNITS",
+      "fiscal_period": "<target fiscal_period>",
+      "status": "UNVERIFIED" | "NOT_FOUND",
+      "citation": {"doc_id": "<doc_id>", "page_num": <int>, "quote_span": "<exact line>"} | null
+    }
+  ],
+  "covenants": [
+    {
+      "name": "<covenant title>",
+      "metric_key": "leverage_ratio" | "interest_coverage" | "dscr" | "min_liquidity",
+      "operator": "<=" | ">=",
+      "threshold": <float>,
+      "warning_buffer_pct": 0.10,
+      "citation": {"doc_id": "<doc_id>", "page_num": <int>, "quote_span": "<exact line>"}
+    }
+  ]
+}"""
 
 PROMPT_SHA256 = hashlib.sha256(
     f"{PROMPT_TEMPLATE_VERSION}\n{EXTRACTION_PROMPT_TEMPLATE}".encode("utf-8")
@@ -44,43 +73,39 @@ CANONICAL_METRIC_NAMES: tuple[str, ...] = (
     "undrawn_revolver_availability",
 )
 
-_METRIC_PATTERNS: dict[str, re.Pattern[str]] = {
-    "revenue": re.compile(
-        r"^(?:total\s+|consolidated\s+)?revenue\b.*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
-        re.IGNORECASE,
-    ),
-    "adjusted_ebitda": re.compile(
-        r"^(?:adjusted\s+ebitda|ebitda)\b.*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
-        re.IGNORECASE,
-    ),
-    "total_debt": re.compile(
-        r"^(?:total\s+(?:funded\s+)?debt)\b.*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
-        re.IGNORECASE,
-    ),
-    "interest_expense": re.compile(
-        r"^(?:net\s+)?interest\s+expense\b.*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
-        re.IGNORECASE,
-    ),
-    "capex": re.compile(
-        r"^(?:capital\s+expenditures|capex)\b.*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
-        re.IGNORECASE,
-    ),
-    "cash_taxes": re.compile(
-        r"^(?:cash\s+taxes|income\s+taxes\s+paid)\b.*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
-        re.IGNORECASE,
-    ),
+_YEAR_RE = re.compile(r"(?<!\d)(20\d{2})(?!\d)")
+_PIPE_CELL_NUM_RE = re.compile(
+    r"\(?-?\$?\d[\d,]*(?:\.\d+)?\)?\s*(M|MM|million|K|thousand)?",
+    re.IGNORECASE,
+)
+
+_METRIC_LABEL_PATTERNS: dict[str, re.Pattern[str]] = {
+    "revenue": re.compile(r"^(?:total\s+|consolidated\s+)?revenues?\b", re.IGNORECASE),
+    "adjusted_ebitda": re.compile(r"^(?:adjusted\s+ebitda|ebitda)\b", re.IGNORECASE),
+    "total_debt": re.compile(r"^(?:total\s+(?:funded\s+)?debt)\b", re.IGNORECASE),
+    "interest_expense": re.compile(r"^(?:net\s+)?interest\s+expense\b", re.IGNORECASE),
+    "capex": re.compile(r"^(?:capital\s+expenditures|capex)\b", re.IGNORECASE),
+    "cash_taxes": re.compile(r"^(?:cash\s+taxes|income\s+taxes\s+paid)\b", re.IGNORECASE),
     "scheduled_principal_repayment": re.compile(
-        r"^(?:scheduled\s+(?:principal|debt)\s+repayment|principal\s+amortization)\b.*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
+        r"^(?:scheduled\s+(?:principal|debt)\s+repayment|principal\s+amortization)\b",
         re.IGNORECASE,
     ),
     "cash_and_equivalents": re.compile(
-        r"^(?:cash\s+(?:and|&)\s+cash\s+equivalents)\b.*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
+        r"^(?:cash\s+(?:and|&)\s+cash\s+equivalents)\b",
         re.IGNORECASE,
     ),
     "undrawn_revolver_availability": re.compile(
-        r"^(?:undrawn\s+revolv(?:ing\s+credit|er)\s+availability|available\s+revolving\s+credit)\b.*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
+        r"^(?:undrawn\s+revolv(?:ing\s+credit|er)\s+availability|available\s+revolving\s+credit)\b",
         re.IGNORECASE,
     ),
+}
+
+_METRIC_INLINE_PATTERNS: dict[str, re.Pattern[str]] = {
+    name: re.compile(
+        pat.pattern + r".*?(\$?-?\d[\d,]*(?:\.\d+)?)\s*(M|MM|million|K|thousand)?",
+        re.IGNORECASE,
+    )
+    for name, pat in _METRIC_LABEL_PATTERNS.items()
 }
 
 _COVENANT_SPECS: list[tuple[str, str, re.Pattern[str], str]] = [
@@ -88,7 +113,7 @@ _COVENANT_SPECS: list[tuple[str, str, re.Pattern[str], str]] = [
         "Total Leverage Ratio",
         "leverage_ratio",
         re.compile(
-            r"total\s+leverage\s+ratio.*?(<=|>=|maximum|exceed|not\s+exceed).*?(\$?\d+(?:\.\d+)?)x?",
+            r"total\s+leverage\s+ratio.*?(<=|>=|maximum|exceed|not\s+exceed).*?(\$?\d[\d,]*(?:\.\d+)?)x?",
             re.IGNORECASE,
         ),
         "<=",
@@ -97,7 +122,7 @@ _COVENANT_SPECS: list[tuple[str, str, re.Pattern[str], str]] = [
         "Interest Coverage Ratio",
         "interest_coverage",
         re.compile(
-            r"interest\s+coverage\s+ratio.*?(>=|<=|minimum|less\s+than).*?(\$?\d+(?:\.\d+)?)x?",
+            r"interest\s+coverage\s+ratio.*?(>=|<=|minimum|less\s+than).*?(\$?\d[\d,]*(?:\.\d+)?)x?",
             re.IGNORECASE,
         ),
         ">=",
@@ -106,7 +131,7 @@ _COVENANT_SPECS: list[tuple[str, str, re.Pattern[str], str]] = [
         "Debt Service Coverage Ratio (DSCR)",
         "dscr",
         re.compile(
-            r"(?:debt\s+service\s+coverage\s+ratio|dscr).*?(>=|<=|minimum|less\s+than).*?(\$?\d+(?:\.\d+)?)x?",
+            r"(?:debt\s+service\s+coverage\s+ratio|dscr).*?(>=|<=|minimum|less\s+than).*?(\$?\d[\d,]*(?:\.\d+)?)x?",
             re.IGNORECASE,
         ),
         ">=",
@@ -115,7 +140,7 @@ _COVENANT_SPECS: list[tuple[str, str, re.Pattern[str], str]] = [
         "Minimum Liquidity",
         "min_liquidity",
         re.compile(
-            r"minimum\s+liquidity.*?(>=|<=|minimum|fall\s+below).*?(\$?\d+(?:\.\d+)?)\s*(?:M|MM|million)?",
+            r"minimum\s+liquidity.*?(>=|<=|minimum|fall\s+below).*?(\$?\d[\d,]*(?:\.\d+)?)\s*(?:M|MM|million)?",
             re.IGNORECASE,
         ),
         ">=",
@@ -168,18 +193,48 @@ class LLMClient(Protocol):
     ) -> DraftNarrative: ...
 
 
-def _parse_numeric_token(raw_num: str) -> float:
-    return float(raw_num.replace("$", "").replace(",", "").strip())
+def extract_json_payload(raw_text: str) -> dict[str, Any]:
+    """Strip markdown code fences/prose around JSON and parse into a dict."""
+    cleaned = raw_text.strip()
+    fence_match = re.search(r"```(?:json)?\s*(.*?)\s*```", cleaned, re.DOTALL | re.IGNORECASE)
+    if fence_match:
+        cleaned = fence_match.group(1).strip()
+
+    try:
+        parsed = json.loads(cleaned)
+        if isinstance(parsed, dict):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end > start:
+        parsed = json.loads(cleaned[start : end + 1])
+        if isinstance(parsed, dict):
+            return parsed
+
+    raise ValueError("Response did not contain a valid JSON object")
 
 
-def _infer_scale(suffix: str | None, page_text: str) -> str:
+def _parse_numeric_token(raw_num: str, *, unwrap_parens: bool = True) -> float:
+    cleaned = raw_num.strip()
+    is_paren = cleaned.startswith("(") and cleaned.endswith(")")
+    cleaned = cleaned.strip("()").replace("$", "").replace(",", "").strip()
+    val = float(cleaned)
+    if is_paren and not unwrap_parens:
+        return -abs(val)
+    return abs(val) if is_paren else val
+
+
+def _infer_scale(suffix: str | None, context_text: str) -> str:
     if suffix:
         low = suffix.lower()
         if low in {"k", "thousand"}:
             return "THOUSANDS"
         if low in {"m", "mm", "million"}:
             return "MILLIONS"
-    lowered = page_text.lower()
+    lowered = context_text.lower()
     if "thousands" in lowered and "millions" not in lowered:
         return "THOUSANDS"
     return "MILLIONS"
@@ -188,8 +243,41 @@ def _infer_scale(suffix: str | None, page_text: str) -> str:
 def _estimate_cost(model_id: str, prompt_tokens: int, completion_tokens: int) -> float:
     if model_id.startswith("mock"):
         return 0.0
-    # Conservative blended rate ($0.50 / 1M input, $1.50 / 1M output)
+    if model_id.startswith("gemini:"):
+        # Gemini Flash-Lite blended rate ($0.075 / 1M input, $0.30 / 1M output)
+        return round((prompt_tokens * 0.000000075) + (completion_tokens * 0.0000003), 6)
+    # Conservative default blended rate ($0.50 / 1M input, $1.50 / 1M output)
     return round((prompt_tokens * 0.0000005) + (completion_tokens * 0.0000015), 6)
+
+
+_RETRYABLE_STATUS_CODES: frozenset[int] = frozenset({429, 500, 502, 503, 504})
+
+
+def _post_with_retry(
+    url: str,
+    *,
+    headers: dict[str, str],
+    payload: dict[str, Any],
+    timeout: float = 45.0,
+    max_attempts: int = 4,
+) -> httpx.Response:
+    """POST JSON payload with bounded exponential backoff on transient 429/5xx errors."""
+    last_exc: Exception | None = None
+    for attempt in range(max_attempts):
+        try:
+            resp = httpx.post(url, headers=headers, json=payload, timeout=timeout)
+            resp.raise_for_status()
+            return resp
+        except httpx.HTTPStatusError as exc:
+            last_exc = exc
+            if exc.response is None or exc.response.status_code not in _RETRYABLE_STATUS_CODES:
+                raise
+        except httpx.TransportError as exc:
+            last_exc = exc
+        if attempt + 1 < max_attempts:
+            time.sleep(1.5 * (2**attempt))
+    assert last_exc is not None
+    raise last_exc
 
 
 class MockExtractorClient:
@@ -197,6 +285,31 @@ class MockExtractorClient:
 
     def __init__(self) -> None:
         self.model_id = "mock-deterministic-extractor-v1"
+
+    @staticmethod
+    def _resolve_target_column(
+        lines: list[str],
+        target_year: str | None,
+    ) -> dict[int, int]:
+        """Map each pipe-table row index to the column index matching target_year."""
+        row_col_map: dict[int, int] = {}
+        active_col_idx: int | None = None
+        for idx, raw_line in enumerate(lines):
+            if "|" not in raw_line:
+                continue
+            cells = [cell.strip() for cell in raw_line.split("|")]
+            year_cells = [cell for cell in cells if _YEAR_RE.search(cell)]
+            if len(year_cells) >= 2:
+                active_col_idx = 1
+                if target_year:
+                    for col_idx, cell in enumerate(cells):
+                        m = _YEAR_RE.search(cell)
+                        if m and m.group(1) == target_year:
+                            active_col_idx = col_idx
+                            break
+            elif active_col_idx is not None:
+                row_col_map[idx] = active_col_idx
+        return row_col_map
 
     def extract_financials(
         self,
@@ -207,15 +320,51 @@ class MockExtractorClient:
         found_metrics: dict[str, ExtractedMetric] = {}
         found_covenants: dict[str, CovenantRule] = {}
 
-        # Scan retrieved chunks in page order to locate verbatim line-level quotes
+        year_match = _YEAR_RE.search(doc.fiscal_period)
+        target_year = year_match.group(1) if year_match else None
+
         ordered_chunks = sorted(chunks, key=lambda c: (c.page_num, c.chunk_id))
         for chunk in ordered_chunks:
-            for raw_line in chunk.text.splitlines():
+            lines = chunk.text.splitlines()
+            table_cols = self._resolve_target_column(lines, target_year)
+
+            for line_idx, raw_line in enumerate(lines):
                 line = raw_line.strip()
                 if not line:
                     continue
 
-                for metric_name, pattern in _METRIC_PATTERNS.items():
+                if "|" in line:
+                    if line_idx in table_cols:
+                        cells = [c.strip() for c in line.split("|")]
+                        label_cell = cells[0]
+                        col_idx = table_cols[line_idx]
+                        if col_idx < len(cells):
+                            value_cell = cells[col_idx]
+                            for metric_name, label_pat in _METRIC_LABEL_PATTERNS.items():
+                                if metric_name in found_metrics:
+                                    continue
+                                if label_pat.search(label_cell):
+                                    num_match = _PIPE_CELL_NUM_RE.search(value_cell)
+                                    if num_match:
+                                        value = _parse_numeric_token(num_match.group(0))
+                                        unit_scale = _infer_scale(num_match.group(1), chunk.text)
+                                        found_metrics[metric_name] = ExtractedMetric(
+                                            name=metric_name,
+                                            value=value,
+                                            currency=doc.currency,
+                                            unit_scale=unit_scale,  # type: ignore[arg-type]
+                                            fiscal_period=doc.fiscal_period,
+                                            status="UNVERIFIED",
+                                            citation=Citation(
+                                                doc_id=doc.doc_id,
+                                                page_num=chunk.page_num,
+                                                quote_span=line,
+                                                verified=False,
+                                            ),
+                                        )
+                    continue
+
+                for metric_name, pattern in _METRIC_INLINE_PATTERNS.items():
                     if metric_name in found_metrics:
                         continue
                     match = pattern.search(line)
@@ -306,17 +455,17 @@ class MockExtractorClient:
         passes = [c for c in covenant_results if c.status == "PASS"]
 
         rev_txt = (
-            f"{doc.currency} ${verified_map['revenue'].value:.1f}M"
+            f"{doc.currency} ${verified_map['revenue'].value:,.1f}M"
             if "revenue" in verified_map
             else "unverified revenue"
         )
         ebitda_txt = (
-            f"{doc.currency} ${verified_map['adjusted_ebitda'].value:.1f}M"
+            f"{doc.currency} ${verified_map['adjusted_ebitda'].value:,.1f}M"
             if "adjusted_ebitda" in verified_map
             else "unverified Adjusted EBITDA"
         )
         debt_txt = (
-            f"{doc.currency} ${verified_map['total_debt'].value:.1f}M"
+            f"{doc.currency} ${verified_map['total_debt'].value:,.1f}M"
             if "total_debt" in verified_map
             else "unverified Total Debt"
         )
@@ -361,9 +510,7 @@ class MockExtractorClient:
                 f"{cov.operator} {cov.threshold} leaves only {hpct} headroom."
             )
         for cov in insufficient:
-            key_risks.append(
-                f"DATA GAP — {cov.rule_name}: {cov.formula_trace}."
-            )
+            key_risks.append(f"DATA GAP — {cov.rule_name}: {cov.formula_trace}.")
         if not key_risks and not missing_items:
             key_risks.append(
                 "No quantitative covenant breaches or early-warning headroom alerts identified "
@@ -390,6 +537,33 @@ class _RemoteJSONExtractorBase:
     def _call_chat_json(self, user_prompt: str) -> tuple[str, int, int]:
         raise NotImplementedError
 
+    @staticmethod
+    def _normalize_raw_metric(raw: dict[str, Any], doc: IngestedDocument) -> dict[str, Any]:
+        item = dict(raw)
+        item.setdefault("currency", doc.currency)
+        item.setdefault("fiscal_period", doc.fiscal_period)
+        item.setdefault("unit_scale", "MILLIONS")
+        if item.get("value") is None:
+            item["status"] = "NOT_FOUND"
+            item["citation"] = None
+        else:
+            item.setdefault("status", "UNVERIFIED")
+            if isinstance(item.get("citation"), dict):
+                cit = dict(item["citation"])
+                cit.setdefault("doc_id", doc.doc_id)
+                item["citation"] = cit
+        return item
+
+    @staticmethod
+    def _normalize_raw_covenant(raw: dict[str, Any], doc: IngestedDocument) -> dict[str, Any]:
+        item = dict(raw)
+        item.setdefault("warning_buffer_pct", 0.10)
+        if isinstance(item.get("citation"), dict):
+            cit = dict(item["citation"])
+            cit.setdefault("doc_id", doc.doc_id)
+            item["citation"] = cit
+        return item
+
     def extract_financials(
         self,
         doc: IngestedDocument,
@@ -401,7 +575,8 @@ class _RemoteJSONExtractorBase:
             for c in sorted(chunks, key=lambda item: (item.page_num, item.chunk_id))
         )
         user_prompt = (
-            f"Borrower: {doc.borrower_name} | Fiscal Period: {doc.fiscal_period} | "
+            f"Target doc_id: {doc.doc_id}\n"
+            f"Borrower: {doc.borrower_name} | Target fiscal_period: {doc.fiscal_period} | "
             f"Currency: {doc.currency}\n"
             f"Canonical metric names: {', '.join(CANONICAL_METRIC_NAMES)}\n"
             "Covenant metric_keys: leverage_ratio, interest_coverage, dscr, min_liquidity\n\n"
@@ -411,7 +586,6 @@ class _RemoteJSONExtractorBase:
         last_err: Exception | None = None
         total_in = 0
         total_out = 0
-        parsed: dict[str, Any] = {}
 
         for attempt in range(2):
             prompt_to_send = user_prompt
@@ -424,13 +598,13 @@ class _RemoteJSONExtractorBase:
             total_in += in_toks
             total_out += out_toks
             try:
-                parsed = json.loads(raw_content)
+                parsed = extract_json_payload(raw_content)
                 metrics = [
-                    ExtractedMetric.model_validate(item)
+                    ExtractedMetric.model_validate(self._normalize_raw_metric(item, doc))
                     for item in parsed.get("metrics", [])
                 ]
                 covenants = [
-                    CovenantRule.model_validate(item)
+                    CovenantRule.model_validate(self._normalize_raw_covenant(item, doc))
                     for item in parsed.get("covenants", [])
                 ]
                 latency_ms = round((time.perf_counter() - start) * 1000.0, 3)
@@ -455,7 +629,6 @@ class _RemoteJSONExtractorBase:
         covenant_results: list[CovenantEvaluation],
         missing_items: list[str],
     ) -> DraftNarrative:
-        # Narrative synthesis uses deterministic verified covenant findings so numbers never drift.
         draft = self._narrative_helper.draft_narrative(
             doc, metrics, covenant_results, missing_items
         )
@@ -478,13 +651,13 @@ class OpenAIClient(_RemoteJSONExtractorBase):
         self._model = model
 
     def _call_chat_json(self, user_prompt: str) -> tuple[str, int, int]:
-        resp = httpx.post(
+        resp = _post_with_retry(
             "https://api.openai.com/v1/chat/completions",
             headers={
                 "Authorization": f"Bearer {self._api_key}",
                 "Content-Type": "application/json",
             },
-            json={
+            payload={
                 "model": self._model,
                 "temperature": 0.0,
                 "response_format": {"type": "json_object"},
@@ -495,7 +668,6 @@ class OpenAIClient(_RemoteJSONExtractorBase):
             },
             timeout=45.0,
         )
-        resp.raise_for_status()
         data = resp.json()
         content = data["choices"][0]["message"]["content"]
         usage = data.get("usage", {})
@@ -523,10 +695,10 @@ class AzureOpenAIClient(_RemoteJSONExtractorBase):
             f"{self._endpoint}/openai/deployments/{self._deployment}/chat/completions"
             f"?api-version={self._api_version}"
         )
-        resp = httpx.post(
+        resp = _post_with_retry(
             url,
             headers={"api-key": self._api_key, "Content-Type": "application/json"},
-            json={
+            payload={
                 "temperature": 0.0,
                 "response_format": {"type": "json_object"},
                 "messages": [
@@ -536,7 +708,6 @@ class AzureOpenAIClient(_RemoteJSONExtractorBase):
             },
             timeout=45.0,
         )
-        resp.raise_for_status()
         data = resp.json()
         content = data["choices"][0]["message"]["content"]
         usage = data.get("usage", {})
@@ -552,14 +723,14 @@ class AnthropicClient(_RemoteJSONExtractorBase):
         self._model = model
 
     def _call_chat_json(self, user_prompt: str) -> tuple[str, int, int]:
-        resp = httpx.post(
+        resp = _post_with_retry(
             "https://api.anthropic.com/v1/messages",
             headers={
                 "x-api-key": self._api_key,
                 "anthropic-version": "2023-06-01",
                 "content-type": "application/json",
             },
-            json={
+            payload={
                 "model": self._model,
                 "max_tokens": 2048,
                 "temperature": 0.0,
@@ -568,13 +739,52 @@ class AnthropicClient(_RemoteJSONExtractorBase):
             },
             timeout=45.0,
         )
-        resp.raise_for_status()
         data = resp.json()
         content = "".join(
             block.get("text", "") for block in data.get("content", []) if block.get("type") == "text"
         )
         usage = data.get("usage", {})
         return content, int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))
+
+
+class GeminiClient(_RemoteJSONExtractorBase):
+    """Google Gemini Generative Language API JSON-mode client via httpx."""
+
+    def __init__(self, api_key: str, model: str = "gemini-flash-lite-latest") -> None:
+        super().__init__(model_id=f"gemini:{model}")
+        self._api_key = api_key
+        self._model = model
+
+    def _call_chat_json(self, user_prompt: str) -> tuple[str, int, int]:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{self._model}:generateContent"
+        )
+        resp = _post_with_retry(
+            url,
+            headers={
+                "x-goog-api-key": self._api_key,
+                "Content-Type": "application/json",
+            },
+            payload={
+                "systemInstruction": {"parts": [{"text": EXTRACTION_PROMPT_TEMPLATE}]},
+                "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+                "generationConfig": {
+                    "temperature": 0.0,
+                    "responseMimeType": "application/json",
+                },
+            },
+            timeout=45.0,
+        )
+        data = resp.json()
+        parts = data["candidates"][0]["content"]["parts"]
+        content = "".join(part.get("text", "") for part in parts)
+        usage = data.get("usageMetadata", {})
+        return (
+            content,
+            int(usage.get("promptTokenCount", 0)),
+            int(usage.get("candidatesTokenCount", 0)),
+        )
 
 
 def build_llm_client(settings: Settings) -> LLMClient:
@@ -608,5 +818,10 @@ def build_llm_client(settings: Settings) -> LLMClient:
         if not settings.anthropic_api_key:
             raise ValueError("ANTHROPIC_API_KEY is required when LLM_PROVIDER=anthropic")
         return AnthropicClient(api_key=settings.anthropic_api_key, model=settings.anthropic_model)
+
+    if settings.llm_provider == "gemini":
+        if not settings.gemini_api_key:
+            raise ValueError("GEMINI_API_KEY is required when LLM_PROVIDER=gemini")
+        return GeminiClient(api_key=settings.gemini_api_key, model=settings.gemini_model)
 
     raise ValueError(f"Unsupported LLM_PROVIDER: {settings.llm_provider}")

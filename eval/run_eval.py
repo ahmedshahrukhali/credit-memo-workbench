@@ -32,16 +32,27 @@ def _percentile(values: list[float], pct: float) -> float:
     return ordered[low] + (ordered[high] - ordered[low]) * (idx - low)
 
 
+def _to_millions_float(value: float, unit_scale: str) -> float:
+    if unit_scale == "THOUSANDS":
+        return value / 1000.0
+    if unit_scale == "UNITS":
+        return value / 1_000_000.0
+    return value
+
+
 def _metric_matches(
     actual: ExtractedMetric | None,
     expected_value: float,
+    expected_unit_scale: str,
     tolerance_pct: float,
 ) -> bool:
     if actual is None or actual.value is None or actual.status != "VERIFIED":
         return False
-    if expected_value == 0.0:
-        return abs(actual.value) <= 1e-6
-    return (abs(actual.value - expected_value) / abs(expected_value)) <= tolerance_pct
+    actual_m = _to_millions_float(actual.value, actual.unit_scale)
+    expected_m = _to_millions_float(expected_value, expected_unit_scale)
+    if expected_m == 0.0:
+        return abs(actual_m) <= 1e-6
+    return (abs(actual_m - expected_m) / abs(expected_m)) <= tolerance_pct
 
 
 def run_evaluation(
@@ -74,23 +85,59 @@ def run_evaluation(
             latencies_ms.append((time.perf_counter() - start) * 1000.0)
 
         audit_records = service.governance.audit_log.list_records()
-        costs = [rec.estimated_cost_usd for rec in audit_records if rec.event_type == "MEMO_GENERATED"]
+        costs = [
+            rec.estimated_cost_usd
+            for rec in audit_records
+            if rec.event_type == "MEMO_GENERATED"
+        ]
         chain_valid, _, _ = service.governance.audit_log.verify_chain()
 
-    # 1. Financial Field Exact Match (<= 0.5% tolerance) & Citation Grounding Rate
+    failures: list[dict[str, Any]] = []
+
+    # 1. Financial Field Exact Match (<= 0.5% tolerance, scale-normalized) & Citation Grounding
     present_cases = [c for c in metric_cases if c["expected_status"] == "VERIFIED"]
     exact_matches = 0
     for case in present_cases:
         memo = memos[case["doc_id"]]
         metric_map = {m.name: m for m in memo.extracted_metrics}
         actual = metric_map.get(case["metric_name"])
-        if _metric_matches(actual, float(case["expected_value"]), float(case["tolerance_pct"])):
-            if (
-                actual is not None
-                and actual.citation is not None
-                and actual.citation.page_num == case["expected_page_num"]
-            ):
-                exact_matches += 1
+        matched = _metric_matches(
+            actual,
+            float(case["expected_value"]),
+            str(case.get("unit_scale", "MILLIONS")),
+            float(case["tolerance_pct"]),
+        )
+        page_ok = (
+            actual is not None
+            and actual.citation is not None
+            and actual.citation.page_num == case["expected_page_num"]
+        )
+        if matched and page_ok:
+            exact_matches += 1
+        else:
+            failures.append(
+                {
+                    "case_id": case["case_id"],
+                    "doc_id": case["doc_id"],
+                    "type": "metric",
+                    "metric": case["metric_name"],
+                    "expected": {
+                        "value": case["expected_value"],
+                        "scale": case.get("unit_scale", "MILLIONS"),
+                        "page": case["expected_page_num"],
+                    },
+                    "actual": (
+                        {
+                            "value": actual.value,
+                            "scale": actual.unit_scale,
+                            "status": actual.status,
+                            "page": actual.citation.page_num if actual.citation else None,
+                        }
+                        if actual is not None
+                        else None
+                    ),
+                }
+            )
 
     non_null_metrics = [
         m
@@ -116,6 +163,16 @@ def run_evaluation(
             fp += 1
         elif not predicted_absent and actually_absent:
             fn += 1
+            failures.append(
+                {
+                    "case_id": case["case_id"],
+                    "doc_id": case["doc_id"],
+                    "type": "abstention_fn",
+                    "metric": case["metric_name"],
+                    "expected": "NOT_FOUND",
+                    "actual": actual.model_dump(mode="json") if actual is not None else None,
+                }
+            )
 
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
@@ -129,21 +186,38 @@ def run_evaluation(
         memo = memos[case["doc_id"]]
         cov_map = {c.metric_key: c for c in memo.covenant_results}
         actual_cov = cov_map.get(case["metric_key"])
-        if actual_cov is None:
-            continue
-        if actual_cov.status == case["expected_status"]:
+        ok = False
+        if actual_cov is not None and actual_cov.status == case["expected_status"]:
             expected_val = case["expected_computed_value"]
             if expected_val is None and actual_cov.computed_value is None:
-                cov_matches += 1
+                ok = True
             elif (
                 expected_val is not None
                 and actual_cov.computed_value is not None
                 and abs(actual_cov.computed_value - float(expected_val)) <= 0.001
             ):
-                cov_matches += 1
+                ok = True
+        if ok:
+            cov_matches += 1
+        else:
+            failures.append(
+                {
+                    "case_id": case["case_id"],
+                    "doc_id": case["doc_id"],
+                    "type": "covenant",
+                    "metric_key": case["metric_key"],
+                    "expected": {
+                        "status": case["expected_status"],
+                        "computed_value": case["expected_computed_value"],
+                    },
+                    "actual": actual_cov.model_dump(mode="json") if actual_cov else None,
+                }
+            )
 
     exact_match_rate = (exact_matches / len(present_cases)) * 100.0 if present_cases else 0.0
-    citation_rate = (len(verified_citations) / len(non_null_metrics)) * 100.0 if non_null_metrics else 0.0
+    citation_rate = (
+        (len(verified_citations) / len(non_null_metrics)) * 100.0 if non_null_metrics else 0.0
+    )
     covenant_acc = (cov_matches / len(covenant_cases)) * 100.0 if covenant_cases else 0.0
 
     p50_ms = round(_percentile(latencies_ms, 0.50), 2)
@@ -168,6 +242,7 @@ def run_evaluation(
         "latency_p95_ms": p95_ms,
         "estimated_cost_per_memo_usd": avg_cost,
         "audit_chain_valid": chain_valid,
+        "failures": failures,
     }
 
 
@@ -194,7 +269,7 @@ def main() -> int:
     parser.add_argument(
         "--provider",
         default="mock",
-        choices=["mock", "azure_openai", "openai", "anthropic"],
+        choices=["mock", "azure_openai", "openai", "anthropic", "gemini"],
         help="LLM provider backend to evaluate.",
     )
     parser.add_argument(

@@ -107,3 +107,103 @@ def test_verify_covenant_rule_pass_and_fail() -> None:
     )
     res_fail = verify_covenant_rule(fake_rule, doc)
     assert res_fail.citation is not None and res_fail.citation.verified is False
+
+
+def test_comparative_table_column_binding_and_parentheses() -> None:
+    doc = IngestedDocument(
+        doc_id="sec_10k",
+        borrower_name="Rail Corp",
+        fiscal_period="FY2024",
+        doc_sha256="def456",
+        pages=[
+            DocumentPage(
+                page_num=4,
+                section="Income",
+                text=(
+                    "CONSOLIDATED STATEMENTS OF INCOME (CAD Millions)\n"
+                    "Line Item | FY2024 | FY2023 | FY2022\n"
+                    "Total Revenues | 14,546.0 | 12,555.0 | 8,814.0\n"
+                    "Interest Expense (Net) | (801.0) | (771.0) | (652.0)"
+                ),
+            ),
+            DocumentPage(
+                page_num=9,
+                section="Liquidity",
+                text=(
+                    "CREDIT FACILITY LIQUIDITY SCHEDULE (CAD Thousands)\n"
+                    "Line Item | FY2024 | FY2023 | FY2022\n"
+                    "Undrawn Revolving Credit Availability | 11,200,000 | 10,450,000 | 9,800,000"
+                ),
+            ),
+        ],
+    )
+
+    # Correct FY2024 column passes
+    rev_ok = verify_metric(
+        ExtractedMetric(
+            name="revenue",
+            value=14546.0,
+            fiscal_period="FY2024",
+            status="UNVERIFIED",
+            citation=Citation(
+                doc_id="sec_10k",
+                page_num=4,
+                quote_span="Total Revenues | 14,546.0 | 12,555.0 | 8,814.0",
+            ),
+        ),
+        doc,
+    )
+    assert rev_ok.status == "VERIFIED"
+
+    # Prior-year FY2023 figure cited for FY2024 MUST be rejected as UNVERIFIED
+    rev_wrong_year = verify_metric(
+        ExtractedMetric(
+            name="revenue",
+            value=12555.0,
+            fiscal_period="FY2024",
+            status="UNVERIFIED",
+            citation=Citation(
+                doc_id="sec_10k",
+                page_num=4,
+                quote_span="Total Revenues | 14,546.0 | 12,555.0 | 8,814.0",
+            ),
+        ),
+        doc,
+    )
+    assert rev_wrong_year.status == "UNVERIFIED"
+    assert rev_wrong_year.citation is not None and rev_wrong_year.citation.verified is False
+
+    # Accounting parentheses (801.0) matches outflow metric 801.0
+    int_ok = verify_metric(
+        ExtractedMetric(
+            name="interest_expense",
+            value=801.0,
+            fiscal_period="FY2024",
+            status="UNVERIFIED",
+            citation=Citation(
+                doc_id="sec_10k",
+                page_num=4,
+                quote_span="Interest Expense (Net) | (801.0) | (771.0) | (652.0)",
+            ),
+        ),
+        doc,
+    )
+    assert int_ok.status == "VERIFIED"
+
+    # CAD Thousands figure verifies cleanly
+    rev_k_ok = verify_metric(
+        ExtractedMetric(
+            name="undrawn_revolver_availability",
+            value=11200000.0,
+            unit_scale="THOUSANDS",
+            fiscal_period="FY2024",
+            status="UNVERIFIED",
+            citation=Citation(
+                doc_id="sec_10k",
+                page_num=9,
+                quote_span="Undrawn Revolving Credit Availability | 11,200,000 | 10,450,000 | 9,800,000",
+            ),
+        ),
+        doc,
+    )
+    assert rev_k_ok.status == "VERIFIED"
